@@ -1,0 +1,24 @@
+class_name CameraViewHelper
+extends RefCounted
+
+static func sync_head_visibility(target: Node3D, is_fp: bool) -> void:
+	if not is_instance_valid(target):
+		return
+	var rig := target.get_node_or_null("FighterRig")
+	if rig and is_instance_valid(rig.get("head_node")):
+		var dism = rig.get("dismember")
+		var severed: bool = is_instance_valid(dism) and dism.head_severed
+		rig.head_node.visible = (not is_fp) and (not severed)
+
+static func apply_first_person(cam: Camera3D, target: Node3D, yaw: float, pitch: float, height: float, forward: float, sword_focus: float, delta: float) -> void:
+	cam.fov = lerpf(cam.fov, lerpf(78.0, 86.0, sword_focus), 10.0 * delta)
+	var base_fwd := Vector3(sin(yaw), 0.0, cos(yaw)).normalized()
+	var look_dir := (base_fwd * cos(pitch) + Vector3.UP * sin(pitch)).normalized()
+	cam.global_position = target.global_position + Vector3(0.0, height, 0.0) + base_fwd * forward
+	cam.look_at(cam.global_position + look_dir, Vector3.UP)
+
+static func apply_third_person(cam: Camera3D, target: Node3D, offset: Vector3, speed: float, delta: float) -> void:
+	cam.fov = lerpf(cam.fov, 68.0, 10.0 * delta)
+	var desired := target.global_position + offset
+	cam.global_position = cam.global_position.lerp(desired, speed * delta)
+	cam.look_at(target.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)

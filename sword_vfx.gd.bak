@@ -1,0 +1,74 @@
+class_name SwordVFX
+extends Node
+
+var sword: RigidBody3D
+
+func setup(target_sword: RigidBody3D) -> void:
+	sword = target_sword
+	sword.body_entered.connect(_on_impact)
+
+func _on_impact(body: Node) -> void:
+	if not is_instance_valid(sword) or body == sword.wielder or body.name == "ArenaFloor":
+		return
+
+	var speed: float = 0.0
+	if sword.has_method("get_total_blade_speed"):
+		speed = sword.get_total_blade_speed()
+	else:
+		speed = sword.linear_velocity.length() + absf(sword.angular_velocity.y) * 1.6
+
+	var impact_pos: Vector3 = sword.global_position + sword.global_transform.basis.z * 1.25
+	var surface_type: String = str(body.get_meta("surface_type", ""))
+
+	if body is PhysicsSword:
+		_spawn_particles(impact_pos, 1.5, Color(1.0, 0.92, 0.45), 18)
+		return
+
+	if speed < 3.2:
+		return
+
+	if body.has_method("take_hit"):
+		_spawn_particles(impact_pos, clampf(speed / 9.0, 0.9, 1.8), Color(0.85, 0.06, 0.08), 24)
+		return
+
+	if surface_type == "wood_small" or surface_type == "wood_large":
+		_spawn_particles(impact_pos, clampf(speed / 10.0, 0.8, 1.6), Color(0.62, 0.42, 0.22), 18)
+	else:
+		_spawn_particles(impact_pos, clampf(speed / 12.0, 0.6, 1.8), Color(1.0, 0.85, 0.25), 18)
+
+func _spawn_particles(pos: Vector3, intensity: float, color: Color, base_count: int = 18) -> void:
+	var sparks := GPUParticles3D.new()
+	sparks.amount = int(base_count * intensity)
+	sparks.lifetime = 0.42
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.emitting = true
+
+	var p_mat := ParticleProcessMaterial.new()
+	p_mat.direction = Vector3(0.0, 1.0, 0.0)
+	p_mat.spread = 95.0
+	p_mat.initial_velocity_min = 3.5 * intensity
+	p_mat.initial_velocity_max = 8.5 * intensity
+	p_mat.gravity = Vector3(0.0, -18.0, 0.0)
+	p_mat.scale_min = 0.06
+	p_mat.scale_max = 0.14
+
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(0.13, 0.13)
+
+	var draw_mat := StandardMaterial3D.new()
+	draw_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	draw_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	draw_mat.albedo_color = color
+	mesh.material = draw_mat
+
+	sparks.process_material = p_mat
+	sparks.draw_pass_1 = mesh
+
+	get_tree().root.add_child(sparks)
+	sparks.global_position = pos
+
+	get_tree().create_timer(0.55).timeout.connect(func() -> void:
+		if is_instance_valid(sparks):
+			sparks.queue_free()
+	)

@@ -1,0 +1,50 @@
+class_name BlockParry
+extends Node
+
+var body: CharacterBody3D
+var is_blocking: bool = false
+
+func setup(owner_body: CharacterBody3D) -> void:
+	body = owner_body
+
+func _process(_delta: float) -> void:
+	is_blocking = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
+func evaluate_incoming_hit(dmg: int, hit_dir: Vector3, attacker_sword: Node) -> String:
+	if not is_blocking or not is_instance_valid(body):
+		return "none"
+
+	var fwd: Vector3 = body.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+
+	var inc: Vector3 = hit_dir
+	inc.y = 0.0
+	if inc.length() < 0.05:
+		inc = -fwd
+	else:
+		inc = inc.normalized()
+
+	# Проверяем, что удар пришёл спереди (напротив взгляда героя)
+	var front_dot: float = (-inc).dot(fwd)
+	if front_dot < 0.25:
+		return "none"
+
+	# Если меч шёл вскользь (угол касательной < 0.65) — чистое парирование без траты стамины!
+	if front_dot < 0.68:
+		if is_instance_valid(attacker_sword) and attacker_sword.has_method("apply_deflection"):
+			attacker_sword.apply_deflection(body.global_position + fwd * 0.9 + Vector3.UP, 14.0)
+		print("✨ ПАРИРОВАНИЕ ВСКОЛЬЗЬ!")
+		return "parry"
+
+	# Глухой прямой удар — тратим стамину на поглощение
+	var res = body.get("resources")
+	var cost: float = float(dmg) * 0.85
+	if is_instance_valid(res) and res.spend_stamina(cost):
+		if is_instance_valid(attacker_sword) and attacker_sword.has_method("apply_deflection"):
+			attacker_sword.apply_deflection(body.global_position + fwd * 0.8 + Vector3.UP, 8.0)
+		print("🛡️ ГЛУХОЙ БЛОК (-%d стамины)" % int(cost))
+		return "block"
+
+	print("💥 ПРОБИТИЕ БЛОКА (кончилась стамина)!")
+	return "break"

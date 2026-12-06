@@ -1,0 +1,119 @@
+class_name VillagerDialogueUI
+extends CanvasLayer
+
+static var instance: VillagerDialogueUI
+
+var _panel: PanelContainer
+var _title_lbl: Label
+var _body_lbl: Label
+var _active_npc: Node = null
+
+static func ensure(tree: SceneTree) -> VillagerDialogueUI:
+	if is_instance_valid(instance):
+		return instance
+	var ui := VillagerDialogueUI.new()
+	ui.name = "VillagerDialogueUI"
+	tree.root.add_child(ui)
+	instance = ui
+	return ui
+
+func _ready() -> void:
+	layer = 40
+	_panel = PanelContainer.new()
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.offset_left = -260.0; _panel.offset_right = 260.0
+	_panel.offset_top = -155.0; _panel.offset_bottom = 145.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.12, 0.94)
+	sb.border_color = Color(0.85, 0.68, 0.28, 0.95)
+	sb.set_border_width_all(2); sb.set_content_margin_all(14)
+	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.visible = false
+	add_child(_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_panel.add_child(vbox)
+
+	_title_lbl = Label.new()
+	_title_lbl.add_theme_font_size_override("font_size", 20)
+	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.36))
+	vbox.add_child(_title_lbl)
+
+	_body_lbl = Label.new()
+	_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body_lbl.custom_minimum_size = Vector2(480.0, 125.0)
+	_body_lbl.add_theme_font_size_override("font_size", 15)
+	vbox.add_child(_body_lbl)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vbox.add_child(row)
+
+	row.add_child(_make_btn("Кто ты? [1]", func(): _ask("who")))
+	row.add_child(_make_btn("Чего хочешь? [2]", func(): _ask("want")))
+	row.add_child(_make_btn("Похвалить [3]", func(): _ask("praise")))
+	row.add_child(_make_btn("Уйти [X]", close))
+
+func _make_btn(txt: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0.0, 38.0)
+	b.pressed.connect(cb)
+	return b
+
+func is_open() -> bool:
+	return is_instance_valid(_panel) and _panel.visible
+
+func open_for(npc: Node) -> void:
+	if not is_instance_valid(npc): return
+	_active_npc = npc
+	_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_ask("who")
+
+func close() -> void:
+	_active_npc = null
+	if is_instance_valid(_panel): _panel.visible = false
+	if not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _input(event: InputEvent) -> void:
+	if not is_open(): return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_1: _ask("who")
+			KEY_2: _ask("want")
+			KEY_3: _ask("praise")
+			KEY_X, KEY_TAB: close()
+
+func _ask(topic: String) -> void:
+	if not is_instance_valid(_active_npc) or not ("sim" in _active_npc):
+		close(); return
+	var s = _active_npc.sim
+	_title_lbl.text = "%s • %s (%s и %s)" % [s.npc_name, s.mood, s.trait_a, s.trait_b]
+	var reply: String = ""
+	match topic:
+		"who":
+			reply = "«Привет, путник! Меня зовут %s. По натуре я %s и %s, а в свободное время люблю такое занятие: %s. Недавно я %s.»" % [
+				s.npc_name, s.trait_a.to_lower(), s.trait_b.to_lower(), s.hobby, s.last_event.to_lower()
+			]
+		"want":
+			if s.hunger < 45.0:
+				reply = "«Честно говоря, у меня уже урчит в животе (сытость %d%%). Хочется горячей похлёбки или свежего хлеба!»" % int(s.hunger)
+			elif s.energy < 45.0:
+				reply = "«Ноги гудят (бодрость %d%%)... Мечтаю прилечь отдохнуть в тёплом доме.»" % int(s.energy)
+			elif s.social < 55.0:
+				reply = "«На равнинах бывает одиноко (общение %d%%). Рад, что ты заглянул поболтать!»" % int(s.social)
+			else:
+				reply = "«У меня всё отлично! Хочу улучшить наш дом, раздобыть побольше дерева и камня, а потом заняться делом: %s.»" % s.hobby
+		"praise":
+			s.social = minf(100.0, s.social + 20.0)
+			s.fun = minf(100.0, s.fun + 15.0)
+			s._recalc_mood()
+			s.current_thought = "Приятно поболтать с путником!"
+			if _active_npc.has_method("_refresh_bubble"): _active_npc._refresh_bubble()
+			_title_lbl.text = "%s • %s (%s и %s)" % [s.npc_name, s.mood, s.trait_a, s.trait_b]
+			reply = "«Спасибо на добром слове! Настроение сразу поднялось. Заходи в гости почаще!»"
+	_body_lbl.text = reply

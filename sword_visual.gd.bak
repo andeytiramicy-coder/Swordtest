@@ -1,0 +1,33 @@
+class_name SwordVisual
+extends Node3D
+
+func build(blade_color: Color) -> void:
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = blade_color
+	blade_mat.metallic = 0.9
+	blade_mat.roughness = 0.15
+
+	var gold_mat := StandardMaterial3D.new()
+	gold_mat.albedo_color = Color(0.85, 0.65, 0.15)
+	gold_mat.metallic = 0.8
+
+	var grip_mat := StandardMaterial3D.new()
+	grip_mat.albedo_color = Color(0.18, 0.12, 0.08)
+
+	# Длинная двуручная рукоять (правая рука держит у z = 0.12, левая у z = -0.18)
+	add_child(_part(Vector3(0.09, 0.09, 0.65), Vector3(0.0, 0.0, -0.05), grip_mat))
+	# Тяжелое навершие на конце рукояти
+	add_child(_part(Vector3(0.16, 0.16, 0.14), Vector3(0.0, 0.0, -0.4), gold_mat))
+	# Широкая гарда
+	add_child(_part(Vector3(0.62, 0.14, 0.12), Vector3(0.0, 0.0, 0.3), gold_mat))
+	# Мощное двуручное лезвие
+	add_child(_part(Vector3(0.2, 0.06, 2.15), Vector3(0.0, 0.0, 1.42), blade_mat))
+
+func _part(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = mat
+	mi.mesh = box
+	mi.position = pos
+	return mi

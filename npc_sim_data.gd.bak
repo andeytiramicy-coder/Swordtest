@@ -1,0 +1,126 @@
+class_name NpcSimData
+extends RefCounted
+
+const NAMES: Array[String] = ["Марк", "Оливер", "Томас", "Генри", "Артур", "Клара", "Эмма", "Нора", "Софи", "Лео"]
+const TRAITS: Array[String] = ["Весельчак", "Ворчун", "Сплетник", "Мечтатель", "Трудяга", "Храбрец"]
+const HOBBIES: Array[String] = ["ковка клинков", "сбор трав", "резьба по дереву", "наблюдение за звёздами", "рыбалка"]
+
+var npc_name: String = "Житель"
+var trait_a: String = "Весельчак"
+var trait_b: String = "Трудяга"
+var hobby: String = "ковка клинков"
+var mood: String = "Спокоен"
+var mood_color: Color = Color(0.85, 0.92, 1.0)
+
+var hunger: float = 80.0
+var energy: float = 85.0
+var social: float = 65.0
+var fun: float = 70.0
+var comfort: float = 80.0
+
+var skill_work: int = 1
+var skill_social: int = 1
+var current_goal: String = "wander"
+var home_pos: Vector3 = Vector3.ZERO
+var last_event: String = "Осматривает окрестности"
+var current_thought: String = "Тихий день на равнине..."
+
+func init_random(seed_val: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	npc_name = NAMES[rng.randi() % NAMES.size()]
+	var idx_a: int = rng.randi() % TRAITS.size()
+	var idx_b: int = (idx_a + 1 + (rng.randi() % (TRAITS.size() - 1))) % TRAITS.size()
+	trait_a = TRAITS[idx_a]; trait_b = TRAITS[idx_b]
+	hobby = HOBBIES[rng.randi() % HOBBIES.size()]
+	hunger = rng.randf_range(50.0, 95.0)
+	energy = rng.randf_range(55.0, 95.0)
+	social = rng.randf_range(40.0, 85.0)
+	fun = rng.randf_range(45.0, 90.0)
+	comfort = rng.randf_range(65.0, 95.0)
+	skill_work = rng.randi_range(1, 4)
+	skill_social = rng.randi_range(1, 4)
+	_recalc_mood()
+
+func step_needs(delta: float) -> void:
+	var soc_drain: float = 1.5 if (trait_a == "Сплетник" or trait_b == "Сплетник") else 0.85
+	var work_drain: float = 0.65 if (trait_a == "Трудяга" or trait_b == "Трудяга") else 0.95
+	hunger = maxf(0.0, hunger - 0.85 * delta)
+	energy = maxf(0.0, energy - 0.60 * work_drain * delta)
+	social = maxf(0.0, social - soc_drain * delta)
+	fun = maxf(0.0, fun - 0.75 * delta)
+	_recalc_mood()
+
+func decide_best_goal(has_partner: bool, has_tree: bool) -> String:
+	if energy < 32.0:
+		current_goal = "sleep"
+		current_thought = "Глаза слипаются... Пора домой спать."
+	elif hunger < 38.0:
+		current_goal = "eat"
+		current_thought = "Пора перекусить дома!"
+	elif social < 45.0 and has_partner:
+		current_goal = "social"
+		current_thought = "Пойду пообщаюсь с соседом."
+	elif has_tree and (trait_a == "Трудяга" or trait_b == "Трудяга" or fun > 40.0):
+		current_goal = "work"
+		current_thought = "Пора нарубить немного дерева."
+	else:
+		current_goal = "wander"
+		current_thought = "Прогуляюсь по равнине..."
+	_recalc_mood()
+	return current_goal
+
+func complete_action(goal: String, partner: NpcSimData = null) -> void:
+	match goal:
+		"sleep":
+			energy = minf(100.0, energy + 55.0)
+			comfort = minf(100.0, comfort + 15.0)
+			last_event = "Выспался в кровати"
+			current_thought = "Отлично выспался! Полон сил."
+		"eat":
+			hunger = minf(100.0, hunger + 50.0)
+			fun = minf(100.0, fun + 10.0)
+			last_event = "Плотно поел за столом"
+			current_thought = "Вкусный обед! Сытость восстановлена."
+		"work":
+			skill_work += 1
+			fun = minf(100.0, fun + (14.0 if trait_a == "Трудяга" else 4.0))
+			energy = maxf(0.0, energy - 8.0)
+			last_event = "Нарубил древесины (Навык %d)" % skill_work
+			current_thought = "Отличное бревно получилось!"
+		"social":
+			if partner != null:
+				_interact_with(partner)
+	_recalc_mood()
+
+func _interact_with(other: NpcSimData) -> void:
+	social = minf(100.0, social + 30.0)
+	other.social = minf(100.0, other.social + 30.0)
+	skill_social += 1
+	if trait_a == "Ворчун" or other.trait_a == "Ворчун":
+		fun = maxf(0.0, fun - 6.0)
+		last_event = "Поспорил с %s" % other.npc_name
+		current_thought = "%s: Опять сырость на равнинах!" % npc_name
+	elif trait_a == "Сплетник" or other.trait_a == "Сплетник":
+		fun = minf(100.0, fun + 20.0)
+		last_event = "Посплетничал с %s" % other.npc_name
+		current_thought = "%s: Слышал, в холмах нашли золото!" % npc_name
+	else:
+		fun = minf(100.0, fun + 18.0)
+		last_event = "Поболтал с %s" % other.npc_name
+		current_thought = "%s: Рад тебя видеть, %s!" % [npc_name, other.npc_name]
+
+func _recalc_mood() -> void:
+	var avg: float = (hunger + energy + social + fun + comfort) * 0.2
+	if current_goal == "sleep":
+		mood = "Спит 💤"; mood_color = Color(0.62, 0.78, 1.0)
+	elif hunger < 25.0:
+		mood = "Голоден 🍖"; mood_color = Color(1.0, 0.55, 0.25)
+	elif energy < 25.0:
+		mood = "Устал 🥱"; mood_color = Color(0.68, 0.74, 0.95)
+	elif social < 25.0:
+		mood = "Одинок 💬"; mood_color = Color(0.75, 0.65, 1.0)
+	elif avg >= 75.0 or trait_a == "Весельчак":
+		mood = "Вдохновлён ✨"; mood_color = Color(0.35, 1.0, 0.55)
+	else:
+		mood = "Спокоен 🙂"; mood_color = Color(0.90, 0.95, 1.0)

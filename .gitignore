@@ -1,0 +1,7 @@
+.backups/
+.godot/
+Library/
+Temp/
+Logs/
+obj/
+__pycache__/

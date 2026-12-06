@@ -1,0 +1,45 @@
+class_name WorldNoiseHelper
+extends RefCounted
+
+var _base_noise := FastNoiseLite.new()
+var _peak_noise := FastNoiseLite.new()
+
+func setup(world_seed: int) -> void:
+	_base_noise.seed = world_seed
+	_base_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_base_noise.frequency = 0.022
+	_base_noise.fractal_octaves = 4
+	_base_noise.fractal_gain = 0.5
+
+	_peak_noise.seed = world_seed + 1337
+	_peak_noise.noise_type = FastNoiseLite.TYPE_PERLIN
+	_peak_noise.frequency = 0.011
+	_peak_noise.fractal_octaves = 3
+
+func get_surface_y(gx: int, gz: int) -> int:
+	var dist_spawn: float = Vector2(gx, gz).length()
+	var spawn_flat: float = smoothstep(3.0, 12.0, dist_spawn)
+	var base_v: float = _base_noise.get_noise_2d(float(gx), float(gz))
+	var ridge_v: float = 1.0 - absf(_peak_noise.get_noise_2d(float(gx), float(gz)))
+	var mountain: float = pow(clampf(ridge_v, 0.0, 1.0), 2.6) * 11.0
+	var height_f: float = (base_v * 4.5 + mountain - 1.2) * spawn_flat
+	return clampi(roundi(height_f), -3, 11)
+
+func get_block_type(gx: int, gy: int, gz: int, top_y: int) -> String:
+	if gy == top_y:
+		if top_y <= -2:
+			return "sand"
+		if top_y >= 6:
+			return "stone"
+		return "grass"
+	if gy >= top_y - 2 and top_y > -2 and top_y < 6:
+		return "dirt"
+	if absi(gx * 17 + gz * 31 + gy * 13) % 9 == 0:
+		return "ore"
+	return "stone"
+
+func has_tree_at(gx: int, gz: int, top_y: int) -> bool:
+	if top_y < 0 or top_y > 4 or Vector2(gx, gz).length() < 6.0:
+		return false
+	var h: int = absi(gx * 73856093 ^ gz * 19349663) % 100
+	return h < 3

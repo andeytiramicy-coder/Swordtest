@@ -1,0 +1,110 @@
+extends CharacterBody3D
+
+@export var speed: float = 5.5
+@export var hp: int = 100
+@export var player: CharacterBody3D
+@export var sword: RigidBody3D
+
+enum State { APPROACH, GUARD, WINDUP, SLASH }
+var current_state: State = State.APPROACH
+var state_timer: float = 0.0
+var slash_side: float = 1.0
+var knockback_vel: Vector3 = Vector3.ZERO
+var facing_dir: Vector3 = Vector3.FORWARD
+var body_ang_vel: float = 0.0
+var _is_dead: bool = false
+
+func _ready() -> void:
+	add_to_group("enemies")
+
+func _physics_process(delta: float) -> void:
+	if _is_dead or not is_instance_valid(player):
+		return
+
+	if not is_on_floor():
+		velocity.y -= 25.0 * delta
+
+	var to_player: Vector3 = player.global_position - global_position
+	to_player.y = 0.0
+	var dist: float = to_player.length()
+	var dir: Vector3 = to_player.normalized() if dist > 0.01 else Vector3.FORWARD
+	var right: Vector3 = dir.cross(Vector3.UP).normalized()
+	facing_dir = dir
+
+	var prev_yaw: float = rotation.y
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 10.0 * delta)
+	body_ang_vel = wrapf(rotation.y - prev_yaw, -PI, PI) / maxf(delta, 0.001)
+	state_timer -= delta
+
+	var has_sword: bool = is_instance_valid(sword) and not ("is_dropped" in sword and sword.is_dropped)
+	if not has_sword:
+		velocity.x = -dir.x * (speed * 0.75)
+		velocity.z = -dir.z * (speed * 0.75)
+	else:
+		_run_ai_state(dir, right, dist)
+
+	velocity.x += knockback_vel.x
+	velocity.z += knockback_vel.z
+	knockback_vel = knockback_vel.move_toward(Vector3.ZERO, 30.0 * delta)
+	velocity.y = clampf(velocity.y, -30.0, 2.0)
+	move_and_slide()
+
+func _run_ai_state(dir: Vector3, right: Vector3, dist: float) -> void:
+	match current_state:
+		State.APPROACH:
+			velocity.x = dir.x * speed
+			velocity.z = dir.z * speed
+			sword.target_world_pos = global_position + dir * 2.0 + right * 0.5
+			if dist < 3.2:
+				_change_state(State.GUARD, randf_range(0.5, 1.1))
+		State.GUARD:
+			var strafe: Vector3 = right * slash_side * (speed * 0.6)
+			var keep_dist: Vector3 = dir * (dist - 2.8) * 3.0
+			velocity.x = strafe.x + keep_dist.x
+			velocity.z = strafe.z + keep_dist.z
+			sword.target_world_pos = global_position + dir * 2.2
+			if state_timer <= 0.0:
+				slash_side = -slash_side
+				_change_state(State.WINDUP, 0.45)
+		State.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, speed * 5.0 * get_physics_process_delta_time())
+			velocity.z = move_toward(velocity.z, 0.0, speed * 5.0 * get_physics_process_delta_time())
+			sword.target_world_pos = global_position + (right * slash_side * 2.5) - (dir * 0.5)
+			if state_timer <= 0.0:
+				_change_state(State.SLASH, 0.35)
+		State.SLASH:
+			velocity.x = dir.x * (speed * 1.4)
+			velocity.z = dir.z * (speed * 1.4)
+			sword.target_world_pos = global_position + (dir * 2.5) - (right * slash_side * 2.5)
+			if state_timer <= 0.0:
+				_change_state(State.APPROACH, 0.4)
+
+func _change_state(new_state: State, duration: float) -> void:
+	current_state = new_state
+	state_timer = duration
+
+func take_hit(dmg: int, impulse: Vector3, hit_pos: Vector3 = Vector3.ZERO, hit_dir: Vector3 = Vector3.ZERO) -> void:
+	if _is_dead:
+		return
+	hp -= dmg
+	knockback_vel = impulse
+	var is_fatal: bool = hp <= 0
+	var rig := get_node_or_null("FighterRig")
+	if rig and rig.has_method("apply_hit_impact"):
+		if rig.apply_hit_impact(dmg, impulse, hit_pos, hit_dir, is_fatal) == "head":
+			hp = 0
+			is_fatal = true
+	print("Враг получил урон: ", dmg, " | Осталось HP: ", max(hp, 0))
+	if is_fatal:
+		_die(impulse)
+
+func _die(impulse: Vector3) -> void:
+	if _is_dead:
+		return
+	_is_dead = true
+	collision_layer = 0
+	collision_mask = 0
+	var rig := get_node_or_null("FighterRig")
+	if rig and rig.has_method("shatter_body"):
+		rig.shatter_body(impulse)
+	get_tree().create_timer(4.6).timeout.connect(func() -> void: if is_instance_valid(self): queue_free())

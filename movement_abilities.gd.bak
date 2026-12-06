@@ -1,0 +1,69 @@
+class_name MovementAbilities
+extends Node
+
+var body: CharacterBody3D
+var rig: Node3D
+
+var _dash_timer: float = 0.0
+var _dash_cooldown: float = 0.0
+var _dash_dir: Vector3 = Vector3.FORWARD
+var _is_bash: bool = false
+var _bash_hit_targets: Array[Node3D] = []
+
+func setup(owner_body: CharacterBody3D) -> void:
+	body = owner_body
+	rig = body.get_node_or_null("FighterRig")
+
+func _physics_process(delta: float) -> void:
+	if _dash_cooldown > 0.0:
+		_dash_cooldown -= delta
+	if _dash_timer > 0.0:
+		_dash_timer -= delta
+		if _is_bash:
+			_apply_bash_impact()
+		if _dash_timer <= 0.0 and is_instance_valid(rig):
+			rig.rotation.x = 0.0
+			rig.rotation.z = 0.0
+
+func try_jump() -> void:
+	if is_instance_valid(body) and body.is_on_floor() and _dash_timer <= 0.0:
+		body.velocity.y = 8.6
+
+func trigger_dash(dir: Vector3) -> void:
+	if _dash_cooldown > 0.0 or not is_instance_valid(body):
+		return
+	_is_bash = false
+	_dash_dir = dir.normalized() if dir.length() > 0.1 else body.global_transform.basis.z
+	_dash_timer = 0.16
+	_dash_cooldown = 0.45
+
+func trigger_bash_dash(dir: Vector3) -> void:
+	if not is_instance_valid(body):
+		return
+	_is_bash = true
+	_bash_hit_targets.clear()
+	_dash_dir = dir.normalized() if dir.length() > 0.1 else body.global_transform.basis.z
+	_dash_timer = 0.28
+	_dash_cooldown = 0.75
+
+func is_active() -> bool:
+	return _dash_timer > 0.0
+
+func is_invulnerable() -> bool:
+	return _dash_timer > 0.0
+
+func get_dash_velocity() -> Vector3:
+	if is_instance_valid(rig) and _is_bash:
+		rig.rotation.x += 22.0 * get_physics_process_delta_time()
+	return _dash_dir * (21.0 if _is_bash else 16.0)
+
+func _apply_bash_impact() -> void:
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not (node is Node3D) or node in _bash_hit_targets:
+			continue
+		var diff: Vector3 = node.global_position - body.global_position
+		diff.y = 0.0
+		if diff.length() <= 1.65 and node.has_method("take_hit"):
+			_bash_hit_targets.append(node)
+			var push: Vector3 = (_dash_dir + Vector3.UP * 0.2).normalized() * 16.0
+			node.take_hit(18, push, node.global_position + Vector3.UP, _dash_dir)

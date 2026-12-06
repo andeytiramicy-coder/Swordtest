@@ -1,0 +1,48 @@
+class_name HudUI
+extends CanvasLayer
+
+const BottomBarScript = preload("res://hud_bottom_bar.gd")
+
+signal restart_requested
+signal menu_requested
+signal world_requested
+
+var stick_visuals: StickVisuals
+var bottom_bar: Control
+var view_camera: FollowCamera
+
+func _ready() -> void:
+	stick_visuals = StickVisuals.new()
+	add_child(stick_visuals)
+
+	bottom_bar = BottomBarScript.new()
+	add_child(bottom_bar)
+
+	_add_btn("↻ Рестарт", Vector2(20.0, 20.0), func() -> void: restart_requested.emit())
+	_add_btn("☰ Меню", Vector2(20.0, 68.0), func() -> void: menu_requested.emit())
+	_add_btn("👁 Вид (V)", Vector2(20.0, 116.0), _on_view_pressed)
+	_add_btn("🌍 Мир", Vector2(20.0, 164.0), func() -> void: world_requested.emit())
+
+func _add_btn(label: String, pos: Vector2, callback: Callable) -> void:
+	var btn := Button.new()
+	btn.text = label
+	btn.position = pos
+	btn.custom_minimum_size = Vector2(126.0, 40.0)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(callback)
+	add_child(btn)
+
+func bind_player(player_node: Node) -> void:
+	if is_instance_valid(bottom_bar):
+		bottom_bar.player = player_node
+
+func bind_input(input_node: DualStickInput) -> void:
+	if is_instance_valid(stick_visuals):
+		stick_visuals.input_source = input_node
+
+func bind_camera(camera: FollowCamera) -> void:
+	view_camera = camera
+
+func _on_view_pressed() -> void:
+	if is_instance_valid(view_camera):
+		view_camera.toggle_view()
