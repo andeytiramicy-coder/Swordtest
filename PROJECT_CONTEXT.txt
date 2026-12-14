@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\Swordtest | СТЕК: Godot 4 (GDScript со строгой типизацией)
-ОБНОВЛЕНО: 2026-12-14 11:21:41
+ОБНОВЛЕНО: 2026-12-14 11:28:39
 ФАЙЛЫ (77):
 - action_hotkeys.gd
 - arena_level.gd
@@ -3649,7 +3649,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [![Godot Engine](https://shields.io)](https://godotengine.org)
 [![GDScript](https://shields.io)](https://godotengine.org)
-[![Physics](https://shields.io)]()
+[![Physics](https://shields.io)](https://github.com)
+[![License](https://shields.io)](LICENSE)
 
 [🇷🇺 Русская версия (README.ru.md)](README.ru.md)
 
@@ -3708,7 +3709,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 1. Download and install **Godot Engine 4.x** (Standard GDScript version).
 2. Clone the repository:
-   git clone https://github.com<your-username>/Swordtest.git
+   git clone https://github.com
 3. Open **Godot Project Manager**, click **Import**, and select `project.godot`.
 4. Press `F5` to run the project.
 
@@ -3716,7 +3717,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 ## 📄 License
 
-Distributed under the **MIT License**.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 
 ==================================================
@@ -3726,7 +3727,8 @@ Distributed under the **MIT License**.
 
 [![Godot Engine](https://shields.io)](https://godotengine.org)
 [![GDScript](https://shields.io)](https://godotengine.org)
-[![Physics](https://shields.io)]()
+[![Physics](https://shields.io)](https://github.com)
+[![License](https://shields.io)](LICENSE)
 
 [🇬🇧 English version (README.md)](README.md)
 
@@ -3785,7 +3787,7 @@ Distributed under the **MIT License**.
 
 1. Скачайте и установите **Godot Engine 4.x** (стандартная версия с поддержкой GDScript).
 2. Клонируйте репозиторий:
-   git clone https://github.com<your-username>/Swordtest.git
+   git clone https://github.com
 3. Откройте **Godot Project Manager**, нажмите **Import** и выберите файл `project.godot`.
 4. Нажмите `F5` для запуска проекта.
 
@@ -3793,7 +3795,7 @@ Distributed under the **MIT License**.
 
 ## 📄 Лицензия
 
-Распространяется под лицензией **MIT License**.
+Распространяется под лицензией **MIT License**. Подробнее см. в файле [LICENSE](LICENSE).
 
 
 ==================================================

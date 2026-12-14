@@ -2,7 +2,8 @@
 
 [![Godot Engine](https://shields.io)](https://godotengine.org)
 [![GDScript](https://shields.io)](https://godotengine.org)
-[![Physics](https://shields.io)]()
+[![Physics](https://shields.io)](https://github.com)
+[![License](https://shields.io)](LICENSE)
 
 [🇬🇧 English version (README.md)](README.md)
 
@@ -61,7 +62,7 @@
 
 1. Скачайте и установите **Godot Engine 4.x** (стандартная версия с поддержкой GDScript).
 2. Клонируйте репозиторий:
-   git clone https://github.com<your-username>/Swordtest.git
+   git clone https://github.com
 3. Откройте **Godot Project Manager**, нажмите **Import** и выберите файл `project.godot`.
 4. Нажмите `F5` для запуска проекта.
 
@@ -69,4 +70,4 @@
 
 ## 📄 Лицензия
 
-Распространяется под лицензией **MIT License**.
+Распространяется под лицензией **MIT License**. Подробнее см. в файле [LICENSE](LICENSE).
