@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\Swordtest | СТЕК: Godot 4 (GDScript со строгой типизацией)
-ОБНОВЛЕНО: 2026-12-06 11:25:40
-ФАЙЛЫ (74):
+ОБНОВЛЕНО: 2026-12-14 11:28:39
+ФАЙЛЫ (77):
 - action_hotkeys.gd
 - arena_level.gd
 - arena_props.gd
@@ -19,6 +19,7 @@
 - fighter_rig.gd
 - follow_camera.gd
 - furniture_factory.gd
+- game_cover.html
 - game_manager.gd
 - game_manager.tscn
 - hand_lever_physics.gd
@@ -43,6 +44,8 @@
 - procedural_textures.gd
 - procedural_world.gd
 - project.godot
+- README.md
+- README.ru.md
 - resource_item.gd
 - rig_ik_helper.gd
 - rmb_navigator.gd
@@ -1431,6 +1434,244 @@ static func _flat_mat(col: Color, ghost: bool, emissive: bool = false) -> Standa
 		if emissive:
 			m.emission_enabled = true; m.emission = col; m.emission_energy_multiplier = 2.0
 	return m
+
+
+==================================================
+ФАЙЛ: game_cover.html
+==================================================
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #050608;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Impact, sans-serif;
+    gap: 14px;
+  }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .btn:hover { background: #334155; }
+
+  .poster {
+    width: 1200px;
+    height: 800px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #291d18 0%, #121016 55%, #06070a 100%);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.85);
+    user-select: none;
+  }
+
+  /* Фоновый скриншот из игры (если загрузишь) */
+  #bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.48;
+    filter: contrast(1.15) saturate(1.15);
+    display: none;
+  }
+
+  /* Кинематографическая виньетка и дымка */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 45%, transparent 25%, rgba(5, 6, 10, 0.88) 92%),
+      linear-gradient(to top, rgba(5, 6, 10, 0.96) 0%, rgba(5, 6, 10, 0.35) 38%, rgba(5, 6, 10, 0.55) 100%);
+  }
+
+  /* Огненное свечение в центре */
+  .ember-glow {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 115, 25, 0.24) 0%, rgba(220, 38, 38, 0.08) 45%, transparent 72%);
+    pointer-events: none;
+  }
+
+  /* Центральная арт-композиция: рунический круг + огромный двуручный меч */
+  .center-art {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* Заголовок игры внизу как на обложках Steam */
+  .title-block {
+    position: absolute;
+    bottom: 58px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 5;
+    padding: 0 40px;
+  }
+
+  .studio-tag {
+    font-family: system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #d97706;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+
+  .game-title {
+    font-size: 86px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    line-height: 0.95;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 48%, #b45309 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 35px rgba(245, 158, 11, 0.35));
+  }
+
+  .divider {
+    width: 420px;
+    height: 2px;
+    margin: 18px auto 14px;
+    background: linear-gradient(90deg, transparent, #f59e0b, #fef08a, #f59e0b, transparent);
+  }
+
+  .tagline {
+    font-family: system-ui, sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+  }
+
+  /* Декоративная рамка постера */
+  .frame-border {
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    pointer-events: none;
+    z-index: 6;
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <label class="btn">
+      🖼️ Подставить свой скриншот из игры на фон (необязательно)
+      <input type="file" accept="image/*" style="display:none" onchange="loadBg(event)">
+    </label>
+  </div>
+
+  <div class="poster" id="poster">
+    <img id="bg-img" alt="Gameplay background">
+    <div class="ember-glow"></div>
+
+    <div class="center-art">
+      <svg width="820" height="680" viewBox="0 0 820 680" fill="none" xmlns="http://w3.org">
+        <!-- Магический рунический круг арены -->
+        <circle cx="410" cy="300" r="235" stroke="rgba(245,158,11,0.22)" stroke-width="2" stroke-dasharray="14 10"/>
+        <circle cx="410" cy="300" r="195" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+        <polygon points="410,75 605,412 215,412" stroke="rgba(245,158,11,0.18)" stroke-width="1.5" fill="none"/>
+        <polygon points="410,525 605,188 215,188" stroke="rgba(245,158,11,0.18)" stroke-width="1.5" fill="none"/>
+
+        <!-- Двуручный палаш, воткнутый в землю (как костёр в Dark Souls) -->
+        <g transform="translate(410, 310) rotate(-14)">
+          <!-- Свечение лезвия -->
+          <polygon points="0,-255 24,-205 18,95 -18,95 -24,-205" fill="url(#swordGlow)" opacity="0.35"/>
+          <!-- Стальной клинок -->
+          <polygon points="0,-245 18,-200 14,90 -14,90 -18,-200" fill="url(#steelBlade)" stroke="#f8fafc" stroke-width="1.5"/>
+          <!-- Дол по центру клинка -->
+          <line x1="0" y1="-215" x2="0" y2="85" stroke="#475569" stroke-width="3"/>
+          <!-- Золотая гарда -->
+          <path d="M-64,88 Q0,104 64,88 L58,106 Q0,118 -58,106 Z" fill="url(#goldTrim)" stroke="#fef08a" stroke-width="1.5"/>
+          <!-- Рукоять -->
+          <rect x="-9" y="106" width="18" height="68" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Навершие -->
+          <polygon points="0,174 16,188 0,204 -16,188" fill="url(#goldTrim)" stroke="#fef08a" stroke-width="1.5"/>
+        </g>
+
+        <!-- Искры пепла -->
+        <circle cx="290" cy="210" r="3" fill="#fbbf24" opacity="0.85"/>
+        <circle cx="535" cy="180" r="4" fill="#f97316" opacity="0.8"/>
+        <circle cx="330" cy="380" r="2.5" fill="#fde047" opacity="0.9"/>
+        <circle cx="495" cy="350" r="3.5" fill="#fb923c" opacity="0.75"/>
+        <circle cx="245" cy="310" r="2" fill="#fcd34d" opacity="0.7"/>
+        <circle cx="565" cy="285" r="2.5" fill="#f59e0b" opacity="0.85"/>
+
+        <defs>
+          <linearGradient id="steelBlade" x1="-18" y1="0" x2="18" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="48%" stop-color="#f8fafc"/>
+            <stop offset="52%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+          <linearGradient id="goldTrim" x1="-64" y1="90" x2="64" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#b45309"/>
+            <stop offset="50%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <radialGradient id="swordGlow" cx="0" cy="-60" r="180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="frame-border"></div>
+
+    <div class="title-block">
+      <div class="studio-tag">3D Action RPG • Procedural Sandbox</div>
+      <div class="game-title">SWORD ARENA 3D</div>
+      <div class="divider"></div>
+      <div class="tagline">Physics Combat • Open World • Survival</div>
+    </div>
+  </div>
+
+  <script>
+    function loadBg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('bg-img');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
 
 
 ==================================================
@@ -3399,6 +3640,162 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+
+==================================================
+ФАЙЛ: README.md
+==================================================
+# ⚔️ Swordtest — 3D Physics Action & Sandbox Prototype
+
+[![Godot Engine](https://shields.io)](https://godotengine.org)
+[![GDScript](https://shields.io)](https://godotengine.org)
+[![Physics](https://shields.io)](https://github.com)
+[![License](https://shields.io)](LICENSE)
+
+[🇷🇺 Русская версия (README.ru.md)](README.ru.md)
+
+**Swordtest** is an experimental 3D Action & Sandbox prototype built on **Godot 4** using strictly typed **GDScript**. The core of the project revolves around **RigidBody3D physics-driven sword combat**, active parrying, limb dismemberment, procedural humanoid rigs with inverse kinematics, and interactive sandbox environments.
+
+---
+
+## 🎮 Key Features
+
+### ⚔️ RigidBody3D Physics Combat System
+- **Active Physics Weapon (`physics_sword.gd`, `hand_lever_physics.gd`):** Momentum-based blade handling driven by physical forces and lever torque rather than canned hitboxes.
+- **Blocking, Parrying & Shields (`block_parry.gd`, `offhand_shield.gd`):** Directional weapon clashes, active parry windows, and off-hand shield deflection.
+- **Choreography & Sync (`combat_choreography.gd`, `player_combat_sync.gd`):** Smooth blending between player input, physical swing trajectories, and stance transitions.
+- **Dismemberment & Health (`dismember_component.gd`, `health_component.gd`):** Impact-based damage calculation with dynamic limb severing.
+
+### 🧍 Procedural Character Rig & AI
+- **Procedural Humanoid & IK (`fighter_rig.gd`, `human_mesh_builder.gd`, `leg_ik_helper.gd`):** Runtime-constructed character meshes with procedural leg inverse kinematics for grounded foot placement.
+- **Enemy AI & NPC Autonomy (`enemy.gd`, `enemy_ai_states.gd`, `npc_autonomy.gd`, `npc_navigator.gd`):** State-machine combat opponents alongside autonomous open-world NPCs with navigation and simulation data (`npc_sim_data.gd`).
+
+### 🌍 Interactive Sandbox & World Building
+- **Arena & Open World (`arena_level.gd`, `open_world_level.gd`):** Switchable combat testing arenas (`arena_props.gd`, `arena_racks.gd`) and expansive open-world terrain.
+- **Destructible & Modifiable Environment (`choppable_tree.gd`, `diggable_terrain.gd`, `nature_spawner.gd`):** Chop down trees for wood, deform/dig terrain, and explore procedurally populated nature.
+- **Base & Castle Construction (`castle_builder.gd`, `build_stamp.gd`, `furniture_factory.gd`):** Modular architectural stamping and procedural interior furniture generation.
+- **Inventory & Progression (`player_inventory.gd`, `player_resources.gd`, `hud_ui.gd`, `hud_bottom_bar.gd`):** Resource gathering, hotbar actions (`action_hotkeys.gd`), and dual-stick/PC input support (`dual_stick_input.gd`).
+
+---
+
+## 🕹️ Controls
+
+| Action | Input |
+| :--- | :--- |
+| **Move / Movement Abilities** | `W A S D` / `Dual Stick` (`movement_abilities.gd`) |
+| **Sword Swing / Attack** | `Mouse Movement + Left Click` / Right Stick |
+| **Block / Parry / Off-hand Shield** | `Right Click` |
+| **Action Hotkeys & Build Stamps** | `1–9` (`action_hotkeys.gd`) |
+| **Camera Orbit / View** | `Mouse` (`follow_camera.gd`, `camera_view_helper.gd`) |
+
+---
+
+## 📂 Project Structure
+
+```text
+├── physics_sword.gd, hand_lever_physics.gd   # RigidBody3D sword physics & torque mechanics
+├── block_parry.gd, offhand_shield.gd         # Defensive clashes, parrying & shield logic
+├── fighter_rig.gd, leg_ik_helper.gd          # Procedural character rig & foot IK
+├── enemy.gd, enemy_ai_states.gd              # Combat AI state machines
+├── npc_autonomy.gd, npc_navigator.gd         # Open-world NPC behavior & pathfinding
+├── choppable_tree.gd, diggable_terrain.gd    # Interactive sandbox destruction & terrain
+├── castle_builder.gd, build_stamp.gd         # Modular construction & architecture
+└── game_manager.gd, main_menu.gd, hud_ui.gd  # Core game loop, UI & menus
+```
+
+---
+
+## 🚀 Getting Started
+
+1. Download and install **Godot Engine 4.x** (Standard GDScript version).
+2. Clone the repository:
+   git clone https://github.com
+3. Open **Godot Project Manager**, click **Import**, and select `project.godot`.
+4. Press `F5` to run the project.
+
+---
+
+## 📄 License
+
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+
+
+==================================================
+ФАЙЛ: README.ru.md
+==================================================
+# ⚔️ Swordtest — 3D физический экшен и песочница (Sandbox)
+
+[![Godot Engine](https://shields.io)](https://godotengine.org)
+[![GDScript](https://shields.io)](https://godotengine.org)
+[![Physics](https://shields.io)](https://github.com)
+[![License](https://shields.io)](LICENSE)
+
+[🇬🇧 English version (README.md)](README.md)
+
+**Swordtest** — это экспериментальный 3D Action и Sandbox прототип на **Godot 4**, написанный на строго типизированном **GDScript**. В основе проекта лежит **физическая боевая система на базе RigidBody3D**, активное парирование, расчленение конечностей, процедурная генерация персонажей с инверсной кинематикой (IK) и интерактивное разрушаемое окружение.
+
+---
+
+## 🎮 Ключевые особенности
+
+### ⚔️ Физическая боевая система на RigidBody3D
+- **Физика клинка (`physics_sword.gd`, `hand_lever_physics.gd`):** управление мечом на основе инерции, импульсов и рычажного крутящего момента вместо статичных хитбоксов.
+- **Блок, парирование и щиты (`block_parry.gd`, `offhand_shield.gd`):** направленные столкновения клинков, окна активного парирования и отражение ударов щитом в левой руке.
+- **Боевая хореография (`combat_choreography.gd`, `player_combat_sync.gd`):** плавная синхронизация ввода игрока, физических траекторий замаха и смены стоек.
+- **Расчленение и урон (`dismember_component.gd`, `health_component.gd`):** расчёт урона от силы физического удара с возможностью отсечения конечностей.
+
+### 🧍 Процедурный риг персонажа и ИИ
+- **Процедурная модель и IK (`fighter_rig.gd`, `human_mesh_builder.gd`, `leg_ik_helper.gd`):** программная сборка меша гуманоида и инверсная кинематика ног для точной постановки стоп на рельефе.
+- **Боевой ИИ и автономные NPC (`enemy.gd`, `enemy_ai_states.gd`, `npc_autonomy.gd`, `npc_navigator.gd`):** противники на базе конечных автоматов и автономные жители открытого мира с навигацией (`npc_sim_data.gd`).
+
+### 🌍 Интерактивная песочница и строительство
+- **Арена и открытый мир (`arena_level.gd`, `open_world_level.gd`):** переключение между тренировочной ареной (`arena_props.gd`, `arena_racks.gd`) и открытым миром.
+- **Разрушаемое и изменяемое окружение (`choppable_tree.gd`, `diggable_terrain.gd`, `nature_spawner.gd`):** рубка деревьев для добычи древесины, копание и деформация ландшафта, процедурная природа.
+- **Строительство замков и мебели (`castle_builder.gd`, `build_stamp.gd`, `furniture_factory.gd`):** модульная застройка штампами и процедурная генерация мебели для интерьеров.
+- **Инвентарь и управление (`player_inventory.gd`, `player_resources.gd`, `hud_ui.gd`, `hud_bottom_bar.gd`):** сбор ресурсов, панель быстрого доступа (`action_hotkeys.gd`) и поддержка управления двумя стиками (`dual_stick_input.gd`).
+
+---
+
+## 🕹️ Управление
+
+| Действие | Ввод |
+| :--- | :--- |
+| **Передвижение / Способности** | `W A S D` / `Два стика` (`movement_abilities.gd`) |
+| **Замах и удар мечом** | `Движение мыши + ЛКМ` / Правый стик |
+| **Блок / Парирование / Щит** | `ПКМ` |
+| **Быстрые слоты и строительство** | `1–9` (`action_hotkeys.gd`) |
+| **Камера и обзор** | `Мышь` (`follow_camera.gd`, `camera_view_helper.gd`) |
+
+---
+
+## 📂 Структура проекта
+
+```text
+├── physics_sword.gd, hand_lever_physics.gd   # Физика меча на RigidBody3D и рычажный момент
+├── block_parry.gd, offhand_shield.gd         # Столкновения оружия, парирование и логика щита
+├── fighter_rig.gd, leg_ik_helper.gd          # Процедурный риг персонажа и IK ног
+├── enemy.gd, enemy_ai_states.gd              # Конечные автоматы боевого ИИ
+├── npc_autonomy.gd, npc_navigator.gd         # Автономное поведение NPC и поиск пути
+├── choppable_tree.gd, diggable_terrain.gd    # Рубка деревьев и деформация ландшафта
+├── castle_builder.gd, build_stamp.gd         # Модульное строительство и архитектура
+└── game_manager.gd, main_menu.gd, hud_ui.gd  # Игровой цикл, меню и интерфейс
+```
+
+---
+
+## 🚀 Запуск проекта
+
+1. Скачайте и установите **Godot Engine 4.x** (стандартная версия с поддержкой GDScript).
+2. Клонируйте репозиторий:
+   git clone https://github.com
+3. Откройте **Godot Project Manager**, нажмите **Import** и выберите файл `project.godot`.
+4. Нажмите `F5` для запуска проекта.
+
+---
+
+## 📄 Лицензия
+
+Распространяется под лицензией **MIT License**. Подробнее см. в файле [LICENSE](LICENSE).
 
 
 ==================================================
