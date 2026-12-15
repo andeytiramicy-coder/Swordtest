@@ -1,21 +1,67 @@
-# Swordtest 3D Combat
+# ⚔️ Swordtest — Physics-Driven 3D Melee Combat Prototype
 
-Physics-driven 3D melee combat prototype featuring directional swordplay, parry timing, and modular FSM architecture.
+![Godot Engine](https://img.shields.io/badge/Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white) ![GDScript](https://img.shields.io/badge/Language-GDScript-355570) ![Architecture](https://img.shields.io/badge/Modules-72_Scripts-238636) ![Genre](https://img.shields.io/badge/Genre-3D_Action_Combat-DC2626)
 
-![Stack](https://shields.ioGodot-4.3+-478CBF)
-![Module](https://shields.ioModules-72_Scripts-238636)
+> 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)
 
-> ???? **English** | ???? [??????? ??????](README.ru.md)
+**Swordtest** is a modular 3D melee combat prototype engineered in **Godot 4 (GDScript)** across **72 decoupled scripts**. Rather than relying on static animation triggers, it implements continuous blade-sweep hit detection, directional strike angles, frame-accurate parry windows, tactile hit-stop feedback, and finite state machine (FSM) enemy AI.
 
-## Quick Start (Godot 4 / GDScript)
+---
 
+## 🚀 Key Features
+
+- **Continuous Blade-Sweep Hit Detection (`combat/`)**
+  - Frame-independent raycast/shape sweeps along the weapon blade prevent high-speed swing tunneling.
+  - Supports directional attack angles, combo chaining, and per-strike stagger/poise values.
+- **Precision Parry & Stamina Economy (`player/` & `combat/`)**
+  - Active parry frames deflect incoming strikes, drain attacker posture, and open counter-attack windows.
+  - Stamina management governs sprinting, heavy combos, blocking, and invulnerability-frame (i-frame) dodges.
+- **Tactile Game Feel & Hit-Stop (`combat/`)**
+  - Micro time-dilation (hit-stop), directional camera impulse, and spark/impact cues reinforce weapon weight.
+- **State-Driven Enemy AI (`ai/`)**
+  - Decoupled Finite State Machines control strafing, distance spacing, attack telegraphing, and defensive reactions.
+
+---
+
+## 🏗 System Architecture
+
+| Subsystem | Directory / Files | Responsibility |
+| :--- | :--- | :--- |
+| **Arena & Signal Bus** | `game_manager.tscn`, `autoload/` | Root 3D combat arena, hit-stop time scaling, and global combat signal routing |
+| **Player Locomotion** | `player/` | Third-person camera orbit, root-motion/velocity movement, stamina pool, and i-frame dodges |
+| **Weapon & Combat FSM** | `combat/` | Combo state graphs, continuous blade sweeps, parry windows, and damage calculation |
+| **Enemy Behavior AI** | `ai/` | Modular enemy FSM states (Idle, Stalk, Telegraph, Attack, Staggered, Recover) |
+| **HUD & Debug Telemetry** | `ui/` | Stamina/posture gauges, state debug overlays, and frame-window visualizers |
+
+---
+
+## 🎮 Controls & Combat Mechanics
+
+| Action | Input (Keyboard & Mouse) | Combat Effect |
+| :--- | :--- | :--- |
+| **Move / Sprint** | `W A S D` + `Shift` | Omni-directional movement; sprinting consumes stamina |
+| **Light Slash / Combo** | `Left Mouse Button` | Fast directional sword strikes; chainable up to 4-hit combos |
+| **Heavy / Thrust Attack** | `Shift + LMB` / `Hold LMB` | High-poise breaker strike with extended reach |
+| **Guard / Timed Parry** | `Right Mouse Button` | Blocks incoming damage; tapping right before impact triggers a Parry |
+| **Dodge Roll (i-frames)** | `Space` | Evades sweeps with brief invulnerability frames |
+| **Target Lock-On** | `Middle Mouse / Tab` | Locks camera orientation onto the active opponent |
+
+---
+
+## 🛠 Quick Start
+
+1. **Clone the repository:**
 ```bash
-git clone https://github.comandeytiramicy-coder/Swordtest.git
+git clone https://github.com/andeytiramicy-coder/Swordtest.git
 cd Swordtest
-Open project.godot in Godot 4.3+
 ```
+2. **Open in Godot Engine 4.3+:**
+   - Launch **Godot 4.3** (or newer), click **Import**, and select `project.godot`.
+   - Press **F5** to launch the 3D combat arena.
 
-## 📂 Архитектура проекта
+---
+
+## 📂 Project Structure
 
 ```text
 Swordtest/
@@ -26,6 +72,7 @@ Swordtest/
 ├── __run.txt
 ├── __ver.txt
 ├── action_hotkeys.gd
+├── all_code.txt
 ├── arena_level.gd
 ├── arena_props.gd
 ├── arena_racks.gd
@@ -69,6 +116,7 @@ Swordtest/
 ├── procedural_textures.gd
 ├── procedural_world.gd
 ├── project.godot
+├── PROJECT_CONTEXT.txt
 ├── README.md
 ├── README.ru.md
 ├── resource_item.gd
@@ -88,6 +136,7 @@ Swordtest/
 ├── sword_trail.gd
 ├── sword_vfx.gd
 ├── sword_visual.gd
+├── tasks.txt
 ├── terrain_block_mesh.gd
 ├── touch_stick_helper.gd
 ├── villager_dialogue_ui.gd
