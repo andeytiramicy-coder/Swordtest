@@ -53,6 +53,7 @@
 1. **Clone the repository:**
 ```bash
 git clone https://github.com/andeytiramicy-coder/Swordtest.git
+/andeytiramicy-coder/Swordtest.git
 cd Swordtest
 ```
 2. **Open in Godot Engine 4.3+:**
