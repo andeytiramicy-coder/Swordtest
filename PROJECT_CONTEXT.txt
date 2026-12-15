@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\Swordtest | СТЕК: Godot 4 (GDScript со строгой типизацией)
-ОБНОВЛЕНО: 2026-12-14 11:28:39
+ОБНОВЛЕНО: 2026-12-15 18:23:17
 ФАЙЛЫ (77):
 - action_hotkeys.gd
 - arena_level.gd
@@ -3645,157 +3645,36 @@ renderer/rendering_method.mobile="gl_compatibility"
 ==================================================
 ФАЙЛ: README.md
 ==================================================
-# ⚔️ Swordtest — 3D Physics Action & Sandbox Prototype
+# Swordtest 3D Combat
 
-[![Godot Engine](https://shields.io)](https://godotengine.org)
-[![GDScript](https://shields.io)](https://godotengine.org)
-[![Physics](https://shields.io)](https://github.com)
-[![License](https://shields.io)](LICENSE)
+Physics-driven 3D melee combat prototype featuring directional swordplay, parry timing, and modular FSM architecture.
 
-[🇷🇺 Русская версия (README.ru.md)](README.ru.md)
+![Stack](https://shields.ioGodot-4.3+-478CBF)
+![Module](https://shields.ioModules-72_Scripts-238636)
 
-**Swordtest** is an experimental 3D Action & Sandbox prototype built on **Godot 4** using strictly typed **GDScript**. The core of the project revolves around **RigidBody3D physics-driven sword combat**, active parrying, limb dismemberment, procedural humanoid rigs with inverse kinematics, and interactive sandbox environments.
+> ???? **English** | ???? [??????? ??????](README.ru.md)
 
----
+## Quick Start (Godot 4 / GDScript)
 
-## 🎮 Key Features
-
-### ⚔️ RigidBody3D Physics Combat System
-- **Active Physics Weapon (`physics_sword.gd`, `hand_lever_physics.gd`):** Momentum-based blade handling driven by physical forces and lever torque rather than canned hitboxes.
-- **Blocking, Parrying & Shields (`block_parry.gd`, `offhand_shield.gd`):** Directional weapon clashes, active parry windows, and off-hand shield deflection.
-- **Choreography & Sync (`combat_choreography.gd`, `player_combat_sync.gd`):** Smooth blending between player input, physical swing trajectories, and stance transitions.
-- **Dismemberment & Health (`dismember_component.gd`, `health_component.gd`):** Impact-based damage calculation with dynamic limb severing.
-
-### 🧍 Procedural Character Rig & AI
-- **Procedural Humanoid & IK (`fighter_rig.gd`, `human_mesh_builder.gd`, `leg_ik_helper.gd`):** Runtime-constructed character meshes with procedural leg inverse kinematics for grounded foot placement.
-- **Enemy AI & NPC Autonomy (`enemy.gd`, `enemy_ai_states.gd`, `npc_autonomy.gd`, `npc_navigator.gd`):** State-machine combat opponents alongside autonomous open-world NPCs with navigation and simulation data (`npc_sim_data.gd`).
-
-### 🌍 Interactive Sandbox & World Building
-- **Arena & Open World (`arena_level.gd`, `open_world_level.gd`):** Switchable combat testing arenas (`arena_props.gd`, `arena_racks.gd`) and expansive open-world terrain.
-- **Destructible & Modifiable Environment (`choppable_tree.gd`, `diggable_terrain.gd`, `nature_spawner.gd`):** Chop down trees for wood, deform/dig terrain, and explore procedurally populated nature.
-- **Base & Castle Construction (`castle_builder.gd`, `build_stamp.gd`, `furniture_factory.gd`):** Modular architectural stamping and procedural interior furniture generation.
-- **Inventory & Progression (`player_inventory.gd`, `player_resources.gd`, `hud_ui.gd`, `hud_bottom_bar.gd`):** Resource gathering, hotbar actions (`action_hotkeys.gd`), and dual-stick/PC input support (`dual_stick_input.gd`).
-
----
-
-## 🕹️ Controls
-
-| Action | Input |
-| :--- | :--- |
-| **Move / Movement Abilities** | `W A S D` / `Dual Stick` (`movement_abilities.gd`) |
-| **Sword Swing / Attack** | `Mouse Movement + Left Click` / Right Stick |
-| **Block / Parry / Off-hand Shield** | `Right Click` |
-| **Action Hotkeys & Build Stamps** | `1–9` (`action_hotkeys.gd`) |
-| **Camera Orbit / View** | `Mouse` (`follow_camera.gd`, `camera_view_helper.gd`) |
-
----
-
-## 📂 Project Structure
-
-```text
-├── physics_sword.gd, hand_lever_physics.gd   # RigidBody3D sword physics & torque mechanics
-├── block_parry.gd, offhand_shield.gd         # Defensive clashes, parrying & shield logic
-├── fighter_rig.gd, leg_ik_helper.gd          # Procedural character rig & foot IK
-├── enemy.gd, enemy_ai_states.gd              # Combat AI state machines
-├── npc_autonomy.gd, npc_navigator.gd         # Open-world NPC behavior & pathfinding
-├── choppable_tree.gd, diggable_terrain.gd    # Interactive sandbox destruction & terrain
-├── castle_builder.gd, build_stamp.gd         # Modular construction & architecture
-└── game_manager.gd, main_menu.gd, hud_ui.gd  # Core game loop, UI & menus
+```bash
+git clone https://github.comandeytiramicy-coder/Swordtest.git
+cd Swordtest
+Open project.godot in Godot 4.3+
 ```
-
----
-
-## 🚀 Getting Started
-
-1. Download and install **Godot Engine 4.x** (Standard GDScript version).
-2. Clone the repository:
-   git clone https://github.com
-3. Open **Godot Project Manager**, click **Import**, and select `project.godot`.
-4. Press `F5` to run the project.
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 
 ==================================================
 ФАЙЛ: README.ru.md
 ==================================================
-# ⚔️ Swordtest — 3D физический экшен и песочница (Sandbox)
+# Swordtest 3D Combat
 
-[![Godot Engine](https://shields.io)](https://godotengine.org)
-[![GDScript](https://shields.io)](https://godotengine.org)
-[![Physics](https://shields.io)](https://github.com)
-[![License](https://shields.io)](LICENSE)
+3D-???????? ???????? ??? ?? ????? ?? Godot 4.
 
-[🇬🇧 English version (README.md)](README.md)
+> ???? [English version](README.md) | ???? **??????? ??????**
 
-**Swordtest** — это экспериментальный 3D Action и Sandbox прототип на **Godot 4**, написанный на строго типизированном **GDScript**. В основе проекта лежит **физическая боевая система на базе RigidBody3D**, активное парирование, расчленение конечностей, процедурная генерация персонажей с инверсной кинематикой (IK) и интерактивное разрушаемое окружение.
-
----
-
-## 🎮 Ключевые особенности
-
-### ⚔️ Физическая боевая система на RigidBody3D
-- **Физика клинка (`physics_sword.gd`, `hand_lever_physics.gd`):** управление мечом на основе инерции, импульсов и рычажного крутящего момента вместо статичных хитбоксов.
-- **Блок, парирование и щиты (`block_parry.gd`, `offhand_shield.gd`):** направленные столкновения клинков, окна активного парирования и отражение ударов щитом в левой руке.
-- **Боевая хореография (`combat_choreography.gd`, `player_combat_sync.gd`):** плавная синхронизация ввода игрока, физических траекторий замаха и смены стоек.
-- **Расчленение и урон (`dismember_component.gd`, `health_component.gd`):** расчёт урона от силы физического удара с возможностью отсечения конечностей.
-
-### 🧍 Процедурный риг персонажа и ИИ
-- **Процедурная модель и IK (`fighter_rig.gd`, `human_mesh_builder.gd`, `leg_ik_helper.gd`):** программная сборка меша гуманоида и инверсная кинематика ног для точной постановки стоп на рельефе.
-- **Боевой ИИ и автономные NPC (`enemy.gd`, `enemy_ai_states.gd`, `npc_autonomy.gd`, `npc_navigator.gd`):** противники на базе конечных автоматов и автономные жители открытого мира с навигацией (`npc_sim_data.gd`).
-
-### 🌍 Интерактивная песочница и строительство
-- **Арена и открытый мир (`arena_level.gd`, `open_world_level.gd`):** переключение между тренировочной ареной (`arena_props.gd`, `arena_racks.gd`) и открытым миром.
-- **Разрушаемое и изменяемое окружение (`choppable_tree.gd`, `diggable_terrain.gd`, `nature_spawner.gd`):** рубка деревьев для добычи древесины, копание и деформация ландшафта, процедурная природа.
-- **Строительство замков и мебели (`castle_builder.gd`, `build_stamp.gd`, `furniture_factory.gd`):** модульная застройка штампами и процедурная генерация мебели для интерьеров.
-- **Инвентарь и управление (`player_inventory.gd`, `player_resources.gd`, `hud_ui.gd`, `hud_bottom_bar.gd`):** сбор ресурсов, панель быстрого доступа (`action_hotkeys.gd`) и поддержка управления двумя стиками (`dual_stick_input.gd`).
-
----
-
-## 🕹️ Управление
-
-| Действие | Ввод |
-| :--- | :--- |
-| **Передвижение / Способности** | `W A S D` / `Два стика` (`movement_abilities.gd`) |
-| **Замах и удар мечом** | `Движение мыши + ЛКМ` / Правый стик |
-| **Блок / Парирование / Щит** | `ПКМ` |
-| **Быстрые слоты и строительство** | `1–9` (`action_hotkeys.gd`) |
-| **Камера и обзор** | `Мышь` (`follow_camera.gd`, `camera_view_helper.gd`) |
-
----
-
-## 📂 Структура проекта
-
-```text
-├── physics_sword.gd, hand_lever_physics.gd   # Физика меча на RigidBody3D и рычажный момент
-├── block_parry.gd, offhand_shield.gd         # Столкновения оружия, парирование и логика щита
-├── fighter_rig.gd, leg_ik_helper.gd          # Процедурный риг персонажа и IK ног
-├── enemy.gd, enemy_ai_states.gd              # Конечные автоматы боевого ИИ
-├── npc_autonomy.gd, npc_navigator.gd         # Автономное поведение NPC и поиск пути
-├── choppable_tree.gd, diggable_terrain.gd    # Рубка деревьев и деформация ландшафта
-├── castle_builder.gd, build_stamp.gd         # Модульное строительство и архитектура
-└── game_manager.gd, main_menu.gd, hud_ui.gd  # Игровой цикл, меню и интерфейс
+```bash
+Open project.godot in Godot 4.3+
 ```
-
----
-
-## 🚀 Запуск проекта
-
-1. Скачайте и установите **Godot Engine 4.x** (стандартная версия с поддержкой GDScript).
-2. Клонируйте репозиторий:
-   git clone https://github.com
-3. Откройте **Godot Project Manager**, нажмите **Import** и выберите файл `project.godot`.
-4. Нажмите `F5` для запуска проекта.
-
----
-
-## 📄 Лицензия
-
-Распространяется под лицензией **MIT License**. Подробнее см. в файле [LICENSE](LICENSE).
 
 
 ==================================================
